@@ -27,6 +27,14 @@ may do at mint time, and the route acts on nothing else.**
 
 **Routes** (`src/transfer/routes.py`, mounted in `src/main.py`): `GET|HEAD /transfer/{upload,download}` (static pages), `GET|HEAD /transfer/{upload,download}/info`, `PUT /transfer/upload`, `GET|HEAD /transfer/download/file`. Rate-limited 30/min for pages and info, 10/min for the two that move bytes. Any other method is a 405.
 
+**The result of a link tool gives the shell route first.** `request_upload`
+and `request_download` return the `curl` command first and the page for a
+person second. An agent with a shell that read "give the URL to the person"
+first stopped and asked the user to select a file, which the agent can do
+itself. The tool descriptions keep their order, because
+`tests/fixtures/tools_list_full_v1.json` pins them byte for byte. Only the
+result text changes. `tests/test_transfer_tools.py` holds this order.
+
 ### Fragment, not query string
 The token travels in the URL **fragment**, which browsers never send, so Traefik and Uvicorn access logs see only `/transfer/upload`. It is redeemed *only* from `Authorization: Bearer`; a token in the path or query is ignored, so pasting a link into a URL bar cannot be replayed out of a log. Two operator constraints follow: **Traefik header logging must stay at its default `drop`**, and no APM may capture request headers. `_tracked` allow-lists log `upload_id`, `path`, `expires_in`, `overwrite` and — for imports — the URL *host* only. `check_upload` additionally validates the `upload_id` **shape** (22 URL-safe characters, exactly what `token_urlsafe(16)` produces) before `_tracked` sees it: an agent that pastes the whole `…#<token>` URL or the token itself would otherwise write a live capability into `usage_logs`, so anything off-shape is logged as `<invalid>` and answered `not found` without a lookup.
 
