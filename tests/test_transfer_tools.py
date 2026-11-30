@@ -213,6 +213,16 @@ async def test_request_upload_mints_a_bound_link(vault, readwrite, minted):
     assert row.public_id in result
 
 
+async def test_request_upload_gives_the_shell_route_before_the_page(
+        vault, readwrite, minted):
+    # An agent with a shell must not stop and hand the link to a person.
+    result = await tools.request_upload_impl("Attachments/shot.png")
+    curl = ('curl -H "Authorization: Bearer <the part after the #>" '
+            "-T <file> https://vault.example.com/transfer/upload")
+    assert curl in result
+    assert result.index(curl) < result.index("file picker")
+
+
 async def test_request_upload_is_refused_for_a_read_only_key(vault, readonly, minted):
     result = await tools.request_upload_impl("Attachments/shot.png")
     assert "Permission denied" in result
@@ -615,6 +625,17 @@ async def test_request_download_mints_a_fingerprinted_link(vault, readonly, mint
     assert row.expected_fingerprint["inode"] == target.stat().st_ino
     assert row.expected_fingerprint["sha256"] is not None
     assert row.token_hash == transfer.hash_token(token_from(result))
+
+
+async def test_request_download_gives_the_shell_route_before_the_page(
+        vault, readonly, minted):
+    (vault / "Attachments" / "spec.pdf").write_bytes(b"%PDF-1.4\n" + b"x" * 500)
+
+    result = await tools.request_download_impl("Attachments/spec.pdf")
+    curl = ('curl -H "Authorization: Bearer <the part after the #>" '
+            "-o <file> https://vault.example.com/transfer/download/file")
+    assert curl in result
+    assert result.index(curl) < result.index("save button")
 
 
 async def test_request_download_needs_no_write_permission(vault, readonly, minted):

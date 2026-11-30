@@ -8032,12 +8032,12 @@ async def request_upload_impl(
         f"upload_id: {row.public_id}\n"
         f"max_bytes: {cap:,} ({cap_name})\n"
         f"overwrite: {overwrite}\n\n"
-        "Give the URL to the person you are helping and ask them to open it — "
-        "it is a page with a file picker. Treat it as a secret: anyone holding "
-        "it can write this one path once, until it expires. From a shell you "
-        "can upload directly instead:\n\n"
+        "If you can run a shell and have the file, upload it yourself:\n\n"
         f'  curl -H "Authorization: Bearer <the part after the #>" '
         f'-T <file> {base}/transfer/upload\n\n'
+        "Otherwise give the URL to the person you are helping and ask them "
+        "to open it — it is a page with a file picker. Treat it as a secret: "
+        "anyone holding it can write this one path once, until it expires. "
         f"Then call `check_upload(\"{row.public_id}\")` to confirm the bytes "
         "landed and get their sha256. Do not paste the token into a query "
         "string — that would put it in access logs."
@@ -8235,11 +8235,12 @@ async def request_download_impl(path: str, expires_in: int | None = None) -> str
         f"{_clamp_note(window)}"
         f"size: {fingerprint['size']:,} bytes\n"
         f"mime: {mime}\n\n"
-        "Give the URL to the person you are helping — it is a page with a save "
-        "button, and it keeps working until it expires. Treat it as a secret: "
-        "anyone holding it can read this one file. From a shell:\n\n"
+        "If you can run a shell, download it yourself:\n\n"
         f'  curl -H "Authorization: Bearer <the part after the #>" '
         f'-o <file> {base}/transfer/download/file\n\n'
+        "Otherwise give the URL to the person you are helping — it is a page "
+        "with a save button, and it keeps working until it expires. Treat it "
+        "as a secret: anyone holding it can read this one file. "
         "The link is bound to the file as it is right now; if it is edited or "
         "replaced the link stops working and you should mint a new one."
     )
